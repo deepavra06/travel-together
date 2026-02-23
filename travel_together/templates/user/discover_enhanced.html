@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mb-5 text-center">
+    <h1><i class="fas fa-compass"></i> Discover Travel Partners</h1>
+    <p class="text-muted fs-5">Find your perfect travel companion</p>
+    {% if user_profile.primary_destination %}
+      <p class="text-success fs-6"><i class="fas fa-map-pin"></i> <strong>Destination:</strong> {{ user_profile.primary_destination.name }}</p>
+    {% endif %}
+  </div>
+  
+  {% if suggested_partners %}
+    <div class="row g-4">
+      {% for match in suggested_partners %}
+      <div class="col-lg-4 col-md-6">
+        <div class="card border-0 shadow h-100 overflow-hidden" style="transition: all 0.4s ease;">
+          <!-- Match Score Badge -->
+          <div class="position-absolute top-0 end-0 p-3" style="z-index: 10;">
+            <div class="badge bg-danger rounded-pill" style="font-size: 1rem; padding: 0.8rem 1.2rem;">
+              <i class="fas fa-heart"></i> {{ match.score }}%
+            </div>
+          </div>
+          
+          <!-- Profile Picture -->
+          {% if match.profile.profile_picture %}
+            <div style="height: 280px; overflow: hidden; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <img src="{{ match.profile.profile_picture.url }}" class="w-100 h-100" style="object-fit: cover;" alt="Profile">
+            </div>
+          {% else %}
+            <div style="height: 280px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 4rem; opacity: 0.8;">
+              <i class="fas fa-user-circle"></i>
+            </div>
+          {% endif %}
+          
+          <div class="card-body d-flex flex-column" style="flex-grow: 1;">
+            <!-- Name & Age -->
+            <h5 class="card-title mb-1" style="color: var(--accent);">
+              {% if match.profile.age %}
+                {{ match.user.first_name }} {{ match.user.last_name }}, <span style="color: var(--primary);">{{ match.profile.age }}</span>
+              {% else %}
+                {{ match.user.first_name }} {{ match.user.last_name }}
+              {% endif %}
+            </h5>
+            <p class="text-muted small mb-2"><i class="fas fa-at"></i> @{{ match.user.username }}</p>
+            
+            <!-- Bio -->
+            {% if match.profile.bio %}
+              <p class="card-text text-muted small mb-3" style="line-height: 1.5;">{{ match.profile.bio|truncatewords:15 }}</p>
+            {% endif %}
+            
+            <!-- Travel Badges -->
+            <div class="mb-3" style="flex-grow: 1;">
+              <div class="mb-2">
+                <span class="badge" style="background: linear-gradient(135deg, #FF6B6B 0%, #E63946 100%);"><i class="fas fa-map-marker-alt"></i> {{ match.profile.primary_destination }}</span>
+              </div>
+              <div class="mb-2">
+                <span class="badge" style="background: linear-gradient(135deg, #457B9D 0%, #2d5a7b 100%);"><i class="fas fa-backpack"></i> {{ match.profile.travel_style }}</span>
+              </div>
+              <div class="mb-2">
+                <span class="badge" style="background: linear-gradient(135deg, #FFD60A 0%, #ffb700 100%); color: #333;"><i class="fas fa-dollar-sign"></i> {{ match.profile.budget_range }}</span>
+              </div>
+              <div class="mb-2">
+                <span class="badge" style="background: linear-gradient(135deg, #06D6A0 0%, #04b185 100%);"><i class="fas fa-calendar"></i> {{ match.profile.travel_duration }}</span>
+              </div>
+            </div>
+            
+            <!-- Rating -->
+            {% if match.profile.review_count > 0 %}
+              <div class="mb-3 pb-3 border-bottom">
+                <small class="text-muted">
+                  <i class="fas fa-star" style="color: #FFD60A;"></i>
+                  <strong>{{ match.profile.traveler_rating|floatformat:1 }}/5</strong> • {{ match.profile.review_count }} reviews
+                </small>
+              </div>
+            {% endif %}
+            
+            <!-- Why Match -->
+            {% if match.reasons %}
+              <div class="mb-3 p-3" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%); border-radius: 0.75rem; border-left: 4px solid #667eea;">
+                <strong class="small d-block mb-2"><i class="fas fa-handshake" style="color: var(--success);"></i> Perfect match because:</strong>
+                <ul class="small list-unstyled">
+                  {% for reason in match.reasons %}
+                    <li class="mb-1"><i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem;"></i>{{ reason }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+            
+            <!-- CTA Button -->
+            <a href="{% url 'partner_profile' match.user.id %}" class="btn btn-primary w-100 mt-auto" style="font-weight: 700;">
+              <i class="fas fa-arrow-right"></i> View Full Profile
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center py-5 rounded-4" role="alert" style="border-left: 5px solid var(--secondary);">
+      <i class="fas fa-search" style="font-size: 3rem; color: var(--secondary); margin-bottom: 1rem; display: block; opacity: 0.7;"></i>
+      <h4 class="mb-2" style="color: var(--accent);">No Travel Partners Found</h4>
+      <p class="text-muted mb-3">No travelers currently heading to your destination with matching preferences.</p>
+      <a href="{% url 'setup_profile' %}" class="btn btn-secondary">
+        <i class="fas fa-edit"></i> Update Your Preferences
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .badge {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: white;
+  }
+  
+  .card {
+    border-radius: 1.2rem;
+  }
+  
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15) !important;
+  }
+</style>
+{% endblock %}

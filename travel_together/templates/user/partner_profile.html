@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ partner_user.username }}'s Travel Profile - TravelMate{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <a href="{% url 'discover' %}" class="btn btn-outline-secondary mb-4">← Back to Discover</a>
+    
+    <div class="row">
+        <!-- Profile Section -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <!-- Profile Picture -->
+                {% if partner_profile.profile_picture %}
+                    <img src="{{ partner_profile.profile_picture.url }}" class="card-img-top" alt="{{ partner_user.username }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                        <span class="text-muted fs-1">👤</span>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <!-- Name -->
+                    <h2 class="card-title mb-1">{{ partner_user.first_name|default:partner_user.username }}</h2>
+                    <p class="text-muted mb-3">@{{ partner_user.username }}</p>
+
+                    <!-- Rating & Reviews -->
+                    {% if partner_profile.traveler_rating %}
+                    <div class="mb-3">
+                        <div class="text-warning fs-5 mb-1">
+                            {% for i in "x"|rjust:"5" %}
+                                {% if forloop.counter <= partner_profile.traveler_rating %}⭐{% else %}☆{% endif %}
+                            {% endfor %}
+                            <strong>{{ partner_profile.traveler_rating|floatformat:1 }}/5.0</strong>
+                        </div>
+                        <small class="text-muted">({{ partner_profile.review_count }} reviews from travel partners)</small>
+                    </div>
+                    {% endif %}
+
+                    <!-- Bio -->
+                    {% if partner_profile.bio %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold">About Their Travel</h6>
+                        <p class="text-muted">{{ partner_profile.bio }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Demographics -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold">Profile Info</h6>
+                        <p class="mb-1"><span class="badge bg-primary">🧠 {{ partner_profile.personality_type|default:'Balanced' }}</span></p>
+                        {% if partner_profile.age %}
+                            <p class="mb-1"><span class="badge bg-light text-dark">Age: {{ partner_profile.age }}</span></p>
+                        {% endif %}
+                        {% if partner_profile.gender %}
+                            <p class="mb-1"><span class="badge bg-light text-dark">{{ partner_profile.gender }}</span></p>
+                        {% endif %}
+                        {% if partner_profile.languages %}
+                            <p class="mb-0"><span class="badge bg-light text-dark">🗣️ {{ partner_profile.languages }}</span></p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Button -->
+                    {% if not existing_request %}
+                    <button type="button" class="btn btn-success w-100 mb-2" data-bs-toggle="modal" data-bs-target="#sendRequestModal">
+                        ✈️ Send Travel Request
+                    </button>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        <strong>Request Status: {{ existing_request.get_status_display }}</strong>
+                        {% if existing_request.status == 'pending' %}
+                            <p class="mb-0 mt-2 text-muted small">Waiting for {{ existing_request.receiver.username }} to respond...</p>
+                        {% elif existing_request.status == 'accepted' %}
+                            <p class="mb-0 mt-2 text-success">✓ You're travel partners!</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Travel Preferences Section -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">✈️ Travel Preferences</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6 class="fw-bold">🌍 Destination</h6>
+                            <p class="text-muted">
+                                {% if partner_profile.primary_destination %}
+                                    {{ partner_profile.primary_destination.name }} ({{ partner_profile.primary_destination.region }})
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="fw-bold">🎒 Travel Style</h6>
+                            <p class="text-muted">{{ partner_profile.travel_style }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="fw-bold">💰 Budget Range</h6>
+                            <p class="text-muted">{{ partner_profile.budget_range }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="fw-bold">📅 Trip Duration</h6>
+                            <p class="text-muted">{{ partner_profile.travel_duration }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="fw-bold">👥 Partner Preference</h6>
+                            <p class="text-muted">{{ partner_profile.partner_preference }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            {% if reviews %}
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">⭐ Reviews from Travel Partners</h5>
+                </div>
+                <div class="card-body">
+                    {% for review in reviews %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">{{ review.from_user.first_name|default:review.from_user.username }}</h6>
+                            <div class="text-warning">
+                                {% for i in "x"|rjust:"5" %}
+                                    {% if forloop.counter <= review.rating %}⭐{% else %}☆{% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="text-muted mb-0">{{ review.comment }}</p>
+                        <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Send Travel Request Modal -->
+<div class="modal fade" id="sendRequestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">✈️ Send Travel Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'send_travel_request' partner_user.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Message (Optional)</label>
+                        <textarea class="form-control" name="message" rows="3" placeholder="Why do you want to travel together?" maxlength="500"></textarea>
+                        <small class="text-muted">Let them know why you'd be a great travel companion</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="trip_destination" class="form-label fw-bold">Trip Destination (Optional)</label>
+                        <select class="form-select" name="trip_destination">
+                            <option value="">-- Select a destination (optional) --</option>
+                            {% for dest in destinations %}
+                                <option value="{{ dest.id }}">{{ dest.name }} ({{ dest.region }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Select where you want to travel together</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="trip_date_from" class="form-label fw-bold">Start Date (Optional)</label>
+                            <input type="date" class="form-control" name="trip_date_from">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="trip_date_to" class="form-label fw-bold">End Date (Optional)</label>
+                            <input type="date" class="form-control" name="trip_date_to">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">✓ Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.4rem 0.7rem;
+    }
+</style>
+{% endblock %}

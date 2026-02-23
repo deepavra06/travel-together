@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - TravelMate{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Welcome Header -->
+    <div class="row mb-5">
+        <div class="col-lg-12">
+            <h1 class="mb-2">👋 Welcome, {{ user.first_name|default:user.username }}!</h1>
+            <p class="text-muted lead">Your TravelMate Hub</p>
+        </div>
+    </div>
+
+    <!-- Profile Completion Card -->
+    {% if not travel_profile.profile_complete %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <h5 class="alert-heading">📝 Complete Your Profile</h5>
+        <p class="mb-2">Your profile is {{ profile_completeness }}% complete. Finish it to start finding travel partners!</p>
+        <a href="{% url 'setup_profile' %}" class="btn btn-warning btn-sm">Complete Profile</a>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% else %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <h5 class="alert-heading">✓ Profile Complete</h5>
+        <p class="mb-0">Your profile is live! Other travelers can see you.</p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- Quick Stats Row -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-primary">{{ received_pending }}</h2>
+                    <p class="text-muted mb-0">📥 New Requests</p>
+                    {% if received_pending > 0 %}
+                        <a href="{% url 'view_requests' %}" class="btn btn-sm btn-primary mt-2">View</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-info">{{ sent_pending }}</h2>
+                    <p class="text-muted mb-0">📤 Sent Pending</p>
+                    {% if sent_pending > 0 %}
+                        <a href="{% url 'view_requests' %}" class="btn btn-sm btn-info mt-2">View</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-success">{{ sent_accepted|add:received_pending }}</h2>
+                    <p class="text-muted mb-0">✓ Travel Partners</p>
+                    {% if sent_accepted > 0 %}
+                        <a href="{% url 'accepted_partners' %}" class="btn btn-sm btn-success mt-2">View</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-warning">{{ profile_completeness }}%</h2>
+                    <p class="text-muted mb-0">Profile Complete</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Pending Received Requests -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📥 Travel Requests Received</h5>
+                </div>
+                <div class="card-body">
+                    {% if received_requests %}
+                        {% for req in received_requests|slice:":3" %}
+                        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="mb-0">
+                                    <a href="{% url 'partner_profile' req.sender.id %}" class="text-decoration-none">
+                                        {{ req.sender.first_name|default:req.sender.username }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">{{ req.sent_at|timesince }} ago</small>
+                            </div>
+                            {% if req.message %}
+                                <p class="text-muted small mb-2">{{ req.message|truncatewords:20 }}</p>
+                            {% endif %}
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#respondModal{{ req.id }}-accept">
+                                    ✓ Accept
+                                </button>
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#respondModal{{ req.id }}-reject">
+                                    ✗ Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Accept Modal -->
+                        <div class="modal fade" id="respondModal{{ req.id }}-accept" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Accept Travel Request?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form method="POST" action="{% url 'respond_request' req.id %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <p>Accept travel request from <strong>{{ req.sender.username }}</strong>?</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <input type="hidden" name="action" value="accept">
+                                            <button type="submit" class="btn btn-success">✓ Accept</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reject Modal -->
+                        <div class="modal fade" id="respondModal{{ req.id }}-reject" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Reject Travel Request?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form method="POST" action="{% url 'respond_request' req.id %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <textarea class="form-control" name="response_message" rows="2" placeholder="Optional reason..."></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <input type="hidden" name="action" value="reject">
+                                            <button type="submit" class="btn btn-danger">✗ Reject</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        {% if received_requests.count > 3 %}
+                            <div class="mt-3">
+                                <a href="{% url 'view_requests' %}" class="btn btn-sm btn-outline-primary w-100">
+                                    See All ({{ received_requests.count }})
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">No pending requests yet. Go <a href="{% url 'discover' %}">discover</a> travel partners!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Travel Partners -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">🤝 Your Travel Partners</h5>
+                </div>
+                <div class="card-body">
+                    {% if accepted_partners %}
+                        {% for partnership in accepted_partners|slice:":3" %}
+                        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            {% if partnership.sender == user %}
+                                {% set partner = partnership.receiver %}
+                            {% else %}
+                                {% set partner = partnership.sender %}
+                            {% endif %}
+                            <h6 class="mb-2">{{ partner.first_name|default:partner.username }}</h6>
+                            {% if partnership.trip_destination %}
+                                <small class="text-muted d-block mb-2">📍 {{ partnership.trip_destination.name }}</small>
+                            {% endif %}
+                            <a href="{% url 'accepted_partners' %}" class="btn btn-sm btn-outline-success">
+                                View & Leave Review
+                            </a>
+                        </div>
+                        {% endfor %}
+
+                        {% if accepted_partners.count > 3 %}
+                            <div class="mt-3">
+                                <a href="{% url 'accepted_partners' %}" class="btn btn-sm btn-outline-success w-100">
+                                    See All ({{ accepted_partners.count }})
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">No travel partners yet. <a href="{% url 'discover' %}">Start discovering</a>!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action Row -->
+    {% if not accepted_partners %}
+    <div class="row mt-4">
+        <div class="col-lg-12">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body text-center p-5">
+                    <h5 class="card-title mb-3">🌍 Ready to Find Your Perfect Travel Companion?</h5>
+                    <a href="{% url 'discover' %}" class="btn btn-lg btn-primary">
+                        ✈️ Discover Travel Partners
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Links -->
+    <div class="row mt-5 mb-5">
+        <div class="col-lg-12">
+            <h5 class="mb-3">⚡ Quick Actions</h5>
+            <div class="btn-group" role="group">
+                <a href="{% url 'setup_profile' %}" class="btn btn-outline-primary">
+                    ✏️ Edit Profile
+                </a>
+                <a href="{% url 'discover' %}" class="btn btn-outline-primary">
+                    🔍 Discover
+                </a>
+                <a href="{% url 'view_requests' %}" class="btn btn-outline-primary">
+                    📬 Requests
+                </a>
+                <a href="{% url 'accepted_partners' %}" class="btn btn-outline-primary">
+                    🤝 Partners
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                    🚪 Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 0.5rem;
+    }
+    
+    .card-header {
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

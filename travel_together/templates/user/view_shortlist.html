@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <h2>Your Shortlist</h2>
+  {% if items %}
+    <div class="row">
+      {% for item in items %}
+      <div class="col-md-4">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">{{ item.target.username }}</h5>
+            {% if item.target.travel_profile.primary_destination %}
+              <p class="card-text">Destination: {{ item.target.travel_profile.primary_destination.name }}</p>
+            {% endif %}
+            <a href="{% url 'partner_profile' item.target.id %}" class="btn btn-primary btn-sm">View Profile</a>
+            <form method="post" action="{% url 'remove_shortlist' item.target.id %}" style="display:inline">{% csrf_token %}
+              <button class="btn btn-link btn-sm text-danger">Remove</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>You haven't shortlisted any profiles yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

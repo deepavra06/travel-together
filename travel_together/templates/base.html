@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TravelMate - Find Your Perfect Travel Companion{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --primary-dark: #E63946;
+            --secondary: #457B9D;
+            --accent: #1D3557;
+            --light: #F1FAEE;
+            --success: #06D6A0;
+            --warning: #FFD60A;
+            --danger: #EF476F;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .navbar-search {
+            min-width: 260px;
+            max-width: 360px;
+        }
+
+        .navbar-search .form-control {
+            border: none;
+            border-radius: 999px;
+            padding: 0.55rem 1rem;
+        }
+
+        .navbar-search .btn {
+            border-radius: 999px;
+            padding: 0.5rem 1rem;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+        
+        /* ============ NAVBAR ============ */
+        .navbar {
+            background: linear-gradient(90deg, var(--accent) 0%, var(--secondary) 50%, var(--primary) 100%);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: white !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .navbar-brand i {
+            font-size: 2rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            padding: 0.5rem 1.2rem !important;
+            border-radius: 0.5rem;
+            margin: 0 0.3rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        /* ============ CARDS ============ */
+        .card {
+            border: none;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            background: white;
+            height: 100%;
+        }
+        
+        .card:hover {
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            transform: translateY(-8px);
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .card-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-text {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* ============ BUTTONS ============ */
+        .btn {
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0.65rem 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #c71a28 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #2d5a7b;
+            transform: translateY(-3px);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #04b185;
+            transform: translateY(-3px);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d63856;
+            transform: translateY(-3px);
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+        
+        /* ============ FORMS ============ */
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.15);
+        }
+        
+        label {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+        
+        /* ============ BADGES ============ */
+        .badge {
+            padding: 0.6rem 1rem;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .badge-success {
+            background: linear-gradient(135deg, var(--success) 0%, #04b185 100%);
+            color: white;
+        }
+        
+        .badge-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #ffb700 100%);
+            color: #333;
+        }
+        
+        /* ============ ALERTS ============ */
+        .alert {
+            border-radius: 1rem;
+            border: none;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, rgba(29, 53, 87, 0.1) 0%, rgba(69, 123, 157, 0.1) 100%);
+            color: var(--accent);
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1) 0%, rgba(4, 177, 133, 0.1) 100%);
+            color: var(--success);
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, rgba(255, 214, 10, 0.1) 0%, rgba(255, 183, 0, 0.1) 100%);
+            color: #b38600;
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(239, 71, 111, 0.1) 0%, rgba(230, 57, 70, 0.1) 100%);
+            color: var(--danger);
+        }
+        
+        /* ============ HEADERS & TITLES ============ */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+        
+        /* ============ FOOTER ============ */
+        footer {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-top: auto;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        footer a {
+            color: var(--light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        footer a:hover {
+            color: var(--success);
+            transform: translateX(3px);
+        }
+        
+        footer p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-section h5 {
+            color: white;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+
+            .navbar-search {
+                min-width: 100%;
+                max-width: 100%;
+                margin: 0.75rem 0;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 10px;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                ✈️ TravelMate
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <form class="d-flex align-items-center me-lg-3 navbar-search" method="get" action="{% url 'destination_search' %}">
+                    <input
+                        class="form-control me-2"
+                        type="search"
+                        id="destinationSearchInput"
+                        list="destinationSuggestions"
+                        name="q"
+                        placeholder="Search destination (Goa, Paris...)"
+                        aria-label="Search destination"
+                        required
+                    >
+                    <button class="btn btn-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                <datalist id="destinationSuggestions">
+                    <option value="Goa"></option>
+                    <option value="Manali"></option>
+                    <option value="Paris"></option>
+                    <option value="Japan"></option>
+                    <option value="Europe"></option>
+                    <option value="Asia"></option>
+                </datalist>
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'discover' %}">Discover</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'view_requests' %}">Requests</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'setup_profile' %}">My Profile</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h6>🌍 TravelMate</h6>
+                    <p class="small">Find your perfect travel companion</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6>Quick Links</h6>
+                    <ul class="small list-unstyled">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'discover' %}">Discover</a></li>
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6>Contact</h6>
+                    <p class="small mb-0">Email: info@travelmate.com</p>
+                </div>
+            </div>
+            <hr>
+            <p class="text-center small mb-0">© 2026 TravelMate. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const input = document.getElementById('destinationSearchInput');
+            const list = document.getElementById('destinationSuggestions');
+            if (!input || !list) {
+                return;
+            }
+
+            const fetchSuggestions = async (value) => {
+                try {
+                    const response = await fetch(`/destination/autocomplete/?q=${encodeURIComponent(value)}`);
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    const suggestions = data.suggestions || [];
+
+                    list.innerHTML = '';
+                    suggestions.forEach((item) => {
+                        const option = document.createElement('option');
+                        option.value = item;
+                        list.appendChild(option);
+                    });
+                } catch (error) {
+                }
+            };
+
+            let timer = null;
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(() => fetchSuggestions(input.value || ''), 180);
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

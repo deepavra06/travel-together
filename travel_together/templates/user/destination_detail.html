@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {% if destination %}{{ destination.name }} Travel Guide - TravelMate{% else %}Destination Guide - TravelMate{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+  <div class="container-lg py-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% if destination %}
+<div class="destination-fade-in">
+  <section class="hero-section" style="background-image: linear-gradient(135deg, rgba(29,53,87,0.78), rgba(230,57,70,0.68)), url('{% if destination.cover_image %}{{ destination.cover_image }}{% else %}https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=1600&q=80{% endif %}');">
+    <div class="container-lg py-5 text-white">
+      <div class="py-5">
+        <span class="badge bg-light text-dark mb-3" style="font-size: 0.85rem;">{{ destination.country }}</span>
+        <h1 class="display-4 fw-bold text-white mb-2">{{ destination.name }}</h1>
+        <p class="lead mb-0">Explore local highlights, budget guidance, and perfect timing for your next trip.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-fluid py-5 section-soft">
+    <div class="container-lg">
+      <div class="card shadow-sm border-0 destination-card">
+        <div class="card-body p-4 p-md-5">
+          <h3 class="mb-3"><i class="fas fa-info-circle"></i> About {{ destination.name }}</h3>
+          <p class="mb-0 text-muted" style="line-height: 1.8;">{{ destination.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-fluid py-5 bg-white">
+    <div class="container-lg">
+      <h3 class="mb-4"><i class="fas fa-images"></i> Photo Gallery</h3>
+      {% if gallery_items %}
+      <div class="row g-3 mb-5">
+        {% for item in gallery_items %}
+          <div class="col-12 col-sm-6 col-lg-4">
+            <button
+              type="button"
+              class="gallery-card-btn"
+              data-bs-toggle="modal"
+              data-bs-target="#galleryLightbox"
+              data-image-src="{{ item.image_url }}"
+              data-image-alt="{{ item.alt_text|default:destination.name }}"
+            >
+              <div class="gallery-card position-relative">
+                <div class="gallery-spinner"><div class="spinner-border spinner-border-sm text-light" role="status"></div></div>
+                <img
+                  src="{{ item.image_url|default:'https://picsum.photos/1200/800?travel' }}"
+                  alt="{{ item.alt_text|default:destination.name }} image {{ forloop.counter }}"
+                  class="img-fluid w-100 gallery-img"
+                  loading="lazy"
+                  onload="this.closest('.gallery-card').classList.add('loaded')"
+                  onerror="this.src='https://picsum.photos/1200/800?travel'; this.closest('.gallery-card').classList.add('loaded');"
+                >
+              </div>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="alert alert-info mb-5">Images coming soon for {{ destination.name }}.</div>
+      {% endif %}
+
+      <div class="section-divider mb-5"></div>
+
+      <h3 class="mb-4"><i class="fas fa-location-dot"></i> Top Attractions</h3>
+      <div class="row g-4">
+        {% for attraction in attractions %}
+          <div class="col-12 col-md-6 col-lg-4 fade-in-up">
+            <div class="card h-100 destination-card spot-card attraction-card">
+              <img
+                src="{{ attraction.image_url|default:'https://picsum.photos/800/500?landmark' }}"
+                alt="{{ attraction.name }}"
+                class="attraction-img"
+                loading="lazy"
+                onerror="this.src='https://picsum.photos/800/500?landmark';"
+              >
+              <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-camera-retro text-primary"></i> {{ attraction.name }}</h5>
+                <p class="card-text text-muted mb-3">{{ attraction.short_description|default:'A must-visit place in this destination.' }}</p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query={{ attraction.map_query|default:attraction.name|urlencode }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm"
+                >
+                  <i class="fas fa-map-marker-alt"></i> View on Google Maps
+                </a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-info mb-0">Attractions are being curated. Please check back soon.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-fluid py-5 section-soft">
+    <div class="container-lg">
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <div class="card destination-card h-100">
+            <div class="card-body p-4">
+              <h4 class="mb-3"><i class="fas fa-calendar-days"></i> Best Time to Visit</h4>
+              <p class="mb-0 text-muted">{{ destination.best_time }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="card destination-card h-100">
+            <div class="card-body p-4">
+              <h4 class="mb-3"><i class="fas fa-wallet"></i> Estimated Budget</h4>
+              <p class="mb-0 text-muted">{{ destination.avg_budget }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-fluid py-5 bg-white">
+    <div class="container-lg">
+      <h3 class="mb-4"><i class="fas fa-map"></i> Explore on Map</h3>
+      <div class="map-wrapper shadow-sm">
+        <iframe
+          title="{{ destination.name }} map"
+          src="https://maps.google.com/maps?q={{ map_query }}&t=&z=12&ie=UTF8&iwloc=&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-fluid py-5 cta-gradient">
+    <div class="container-lg text-center text-white">
+      <h3 class="mb-3 text-white">Find Travel Partners Visiting {{ destination.name }}</h3>
+      <p class="mb-4">Discover compatible travelers planning trips to {{ destination.name }}.</p>
+      <a class="btn btn-light btn-lg" href="{% url 'discover' %}?destination_id={{ destination.id }}&destination={{ destination.name|urlencode }}">
+        <i class="fas fa-users"></i> Find Travel Partners Going Here
+      </a>
+    </div>
+  </section>
+</div>
+
+<div class="modal fade" id="galleryLightbox" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content bg-transparent border-0">
+      <button type="button" class="btn-close btn-close-white position-absolute end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+      <img id="lightboxImage" src="" alt="Destination image" class="lightbox-image">
+    </div>
+  </div>
+</div>
+{% else %}
+<section class="container-fluid py-5">
+  <div class="container-lg">
+    <div class="card border-0 shadow destination-card">
+      <div class="card-body p-4 p-md-5 text-center">
+        <div class="mb-3" style="font-size: 3rem; color: #457B9D;"><i class="fas fa-map-signs"></i></div>
+        <h2 class="mb-3">Coming Soon for "{{ searched_query }}"</h2>
+        <p class="text-muted mb-4">We are building a rich destination guide for this location. Suggest it and we’ll prioritize it.</p>
+        <form method="post" action="{% url 'suggest_destination' %}" class="row g-2 justify-content-center">
+          {% csrf_token %}
+          <div class="col-12 col-md-6">
+            <input type="text" name="destination_name" class="form-control" placeholder="Suggest a destination" value="{{ searched_query }}" required>
+          </div>
+          <div class="col-12 col-md-6">
+            <input type="email" name="contact_email" class="form-control" placeholder="Email (optional)">
+          </div>
+          <div class="col-12 col-md-8">
+            <input type="text" name="notes" class="form-control" placeholder="Any notes? (optional)">
+          </div>
+          <div class="col-12 col-md-auto">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-paper-plane"></i> Suggest Destination</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+  background-size: cover;
+  background-position: center;
+  min-height: 58vh;
+  display: flex;
+  align-items: end;
+}
+.section-soft {
+  background: linear-gradient(135deg, rgba(241, 250, 238, 0.9), rgba(195, 207, 226, 0.45));
+}
+.cta-gradient {
+  background: linear-gradient(135deg, #1D3557 0%, #457B9D 45%, #E63946 100%);
+}
+.destination-card {
+  border-radius: 1rem;
+  transition: all 0.35s ease;
+}
+.destination-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+}
+.spot-card:hover {
+  transform: translateY(-8px);
+}
+.hero-section::after {
+  content: "";
+  display: block;
+}
+.map-wrapper {
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.map-wrapper iframe {
+  width: 100%;
+  min-height: 380px;
+  border: 0;
+}
+.gallery-card {
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+  min-height: 220px;
+  background: linear-gradient(135deg, #d9e2ec, #bcccdc);
+}
+.gallery-card-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+}
+.gallery-card .gallery-spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 53, 87, 0.35);
+  z-index: 2;
+  transition: opacity 0.2s ease;
+}
+.gallery-card.loaded .gallery-spinner {
+  opacity: 0;
+  pointer-events: none;
+}
+.gallery-card .gallery-img {
+  height: 220px;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+.gallery-card:hover .gallery-img {
+  transform: scale(1.06);
+}
+.attraction-card {
+  overflow: hidden;
+}
+.attraction-img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+}
+.section-divider {
+  height: 2px;
+  background: linear-gradient(90deg, rgba(29,53,87,0.1), rgba(230,57,70,0.45), rgba(29,53,87,0.1));
+}
+.fade-in-up {
+  animation: fadeInUp 0.45s ease both;
+}
+.lightbox-image {
+  width: 100%;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  background: rgba(0,0,0,0.7);
+}
+.destination-fade-in {
+  animation: destinationFade 0.45s ease-in;
+}
+@keyframes destinationFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 768px) {
+  .hero-section {
+    min-height: 42vh;
+  }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const modal = document.getElementById('galleryLightbox');
+  const lightboxImage = document.getElementById('lightboxImage');
+  if (modal && lightboxImage) {
+    modal.addEventListener('show.bs.modal', function (event) {
+      const trigger = event.relatedTarget;
+      if (!trigger) return;
+      const source = trigger.getAttribute('data-image-src') || 'https://picsum.photos/1200/800?travel';
+      const alt = trigger.getAttribute('data-image-alt') || 'Destination image';
+      lightboxImage.src = source;
+      lightboxImage.alt = alt;
+    });
+  }
+});
+</script>
+{% endblock %}

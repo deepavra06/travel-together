@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}No Results - TravelMate{% endblock %}
+
+{% block content %}
+<section class="container-fluid py-5">
+  <div class="container-lg">
+    <div class="card border-0 shadow-sm no-result-card">
+      <div class="card-body p-4 p-md-5 text-center">
+        <div class="mb-3" style="font-size: 3rem; color: #457B9D;"><i class="fas fa-search-location"></i></div>
+        <h2 class="mb-3">No Destination Found</h2>
+        <p class="text-muted mb-2">{{ error_message }}</p>
+        {% if searched_query %}
+          <p class="small text-muted mb-4">Search query: "{{ searched_query }}"</p>
+        {% endif %}
+
+        <form method="get" action="{% url 'destination_search' %}" class="row g-2 justify-content-center mb-4">
+          <div class="col-12 col-md-6">
+            <input type="text" name="q" class="form-control" placeholder="Try another destination" required>
+          </div>
+          <div class="col-12 col-md-auto">
+            <button class="btn btn-primary w-100" type="submit"><i class="fas fa-search"></i> Search</button>
+          </div>
+        </form>
+
+        <div>
+          <h6 class="mb-3">Popular Searches</h6>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            {% for item in popular_searches %}
+              <a href="{% url 'destination_search' %}?q={{ item|urlencode }}" class="btn btn-outline-primary btn-sm">{{ item }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.no-result-card { border-radius: 1rem; animation: fadeInUp 0.35s ease-in; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
+</style>
+{% endblock %}

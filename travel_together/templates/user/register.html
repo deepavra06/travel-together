@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center py-4" style="background: linear-gradient(135deg, #F1FAEE 0%, #E8F4F8 50%, #FFF5F5 100%);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-6">
+        <!-- Logo Section -->
+        <div class="text-center mb-4">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">
+            <i class="fas fa-globe" style="color: #FF6B6B;"></i>
+          </div>
+          <h2 style="color: #1D3557; font-weight: 800;">Travel Together</h2>
+          <p class="text-muted">Join thousands of travelers finding their perfect companion</p>
+        </div>
+        
+        <!-- Card -->
+        <div class="card border-0 shadow-lg" style="border-radius: 1.5rem; overflow: hidden;">
+          <div class="card-body p-4 p-md-5">
+            <h4 class="mb-1" style="color: #1D3557; font-weight: 700;">Create Your Account</h4>
+            <p class="text-muted mb-4">It takes less than 2 minutes</p>
+            
+            <!-- Error Messages (From View) -->
+            {% if error %}
+              <div class="alert alert-danger alert-dismissible fade show border-0 rounded-3" role="alert" 
+                   style="background: rgba(255, 107, 107, 0.1); border-left: 4px solid #FF6B6B; margin-bottom: 1.5rem;">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>{{ error }}</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endif %}
+            
+            <!-- Django Form Errors -->
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger alert-dismissible fade show border-0 rounded-3" role="alert" style="background: rgba(255, 107, 107, 0.1); border-left: 4px solid #FF6B6B;">
+                <i class="fas fa-exclamation-circle"></i>
+                {% for error in form.non_field_errors %}
+                  <div><strong>{{ error }}</strong></div>
+                {% endfor %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endif %}
+            
+            <!-- Form -->
+            <form method="post">{% csrf_token %}
+              
+              <!-- Name Row -->
+              <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                  <label class="form-label fw-600" style="color: #1D3557;">First Name</label>
+                  <div class="input-group">
+                    <span class="input-group-text border-0 bg-light" style="background: #F5F5F5 !important;">
+                      <i class="fas fa-user" style="color: #FF6B6B;"></i>
+                    </span>
+                    <input type="text" 
+                           name="first_name" 
+                           class="form-control form-control-lg border-0 bg-light"
+                           placeholder="First name"
+                           value="{{ first_name }}"
+                           style="background: #F5F5F5 !important;"
+                           required>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-600" style="color: #1D3557;">Last Name</label>
+                  <div class="input-group">
+                    <span class="input-group-text border-0 bg-light" style="background: #F5F5F5 !important;">
+                      <i class="fas fa-user" style="color: #FF6B6B;"></i>
+                    </span>
+                    <input type="text" 
+                           name="last_name" 
+                           class="form-control form-control-lg border-0 bg-light"
+                           placeholder="Last name"
+                           value="{{ last_name }}"
+                           style="background: #F5F5F5 !important;"
+                           required>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Email -->
+              <div class="mb-4">
+                <label class="form-label fw-600" style="color: #1D3557;">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text border-0 bg-light" style="background: #F5F5F5 !important;">
+                    <i class="fas fa-envelope" style="color: #FF6B6B;"></i>
+                  </span>
+                  <input type="email" 
+                         name="email" 
+                         class="form-control form-control-lg border-0 bg-light"
+                         placeholder="your@email.com"
+                         value="{{ email }}"
+                         style="background: #F5F5F5 !important;"
+                         required>
+                </div>
+              </div>
+              
+              <!-- Username -->
+              <div class="mb-4">
+                <label class="form-label fw-600" style="color: #1D3557;">Username</label>
+                <div class="input-group">
+                  <span class="input-group-text border-0 bg-light" style="background: #F5F5F5 !important;">
+                    <i class="fas fa-at" style="color: #FF6B6B;"></i>
+                  </span>
+                  <input type="text" 
+                         name="username" 
+                         class="form-control form-control-lg border-0 bg-light"
+                         placeholder="username"
+                         value="{{ username }}"
+                         style="background: #F5F5F5 !important;"
+                         required>
+                </div>
+              </div>
+              
+              <!-- Password -->
+              <div class="mb-4">
+                <label class="form-label fw-600" style="color: #1D3557;">Password</label>
+                <div class="input-group position-relative">
+                  <span class="input-group-text border-0 bg-light" style="background: #F5F5F5 !important;">
+                    <i class="fas fa-lock" style="color: #FF6B6B;"></i>
+                  </span>
+                  <input type="password" 
+                         name="password1" 
+                         class="form-control form-control-lg border-0 bg-light"
+                         placeholder="Create a strong password"
+                         id="password1"
+                         style="background: #F5F5F5 !important;"
+                         required>
+                </div>
+                
+                <!-- Password Strength Indicator -->
+                <div class="mt-2">
+                  <small class="text-muted d-block mb-2">Password strength:</small>
+                  <div class="progress" style="height: 6px; border-radius: 3px;">
+                    <div id="passwordStrength" class="progress-bar" style="width: 0%; background: #ddd;"></div>
+                  </div>
+                </div>
+                
+                {% if form.password1.errors %}
+                  <small class="text-danger d-block mt-2">
+                    <ul class="mb-0" style="padding-left: 1.25rem;">
+                      {% for error in form.password1.errors %}
+                        <li>{{ error }}</li>
+                      {% endfor %}
+                    </ul>
+                  </small>
+                {% endif %}
+              </div>
+              
+              <!-- Confirm Password -->
+              <div class="mb-4">
+                <label class="form-label fw-600" style="color: #1D3557;">Confirm Password</label>
+                <div class="input-group">
+                  <span class="input-group-text border-0 bg-light" style="background: #F5F5F5 !important;">
+                    <i class="fas fa-lock" style="color: #FF6B6B;"></i>
+                  </span>
+                  <input type="password" 
+                         name="password2" 
+                         class="form-control form-control-lg border-0 bg-light"
+                         placeholder="Confirm password"
+                         style="background: #F5F5F5 !important;"
+                         required>
+                </div>
+                {% if form.password2.errors %}
+                  <small class="text-danger d-block mt-2"><i class="fas fa-exclamation-circle"></i> {{ form.password2.errors.0 }}</small>
+                {% endif %}
+              </div>
+              
+              <!-- Terms & Conditions -->
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                <label class="form-check-label text-muted" for="agreeTerms">
+                  I agree to the <a href="#" style="color: #FF6B6B; text-decoration: none;">Terms & Conditions</a> 
+                  and <a href="#" style="color: #FF6B6B; text-decoration: none;">Privacy Policy</a>
+                </label>
+              </div>
+              
+              <!-- Submit Button -->
+              <button type="submit" class="btn btn-lg w-100 fw-bold text-white" style="background: linear-gradient(90deg, #FF6B6B, #FF8787); border: none; border-radius: 0.8rem; padding: 0.75rem; transition: all 0.3s ease;">
+                <i class="fas fa-user-plus"></i> Create Account
+              </button>
+            </form>
+            
+            <!-- Divider -->
+            <div class="my-4" style="display: flex; align-items: center; color: #ccc;">
+              <div style="flex: 1; height: 1px; background: #ddd;"></div>
+              <span style="padding: 0 1rem; color: #999; font-size: 0.9rem;">OR</span>
+              <div style="flex: 1; height: 1px; background: #ddd;"></div>
+            </div>
+            
+            <!-- Social Signup (Placeholder) -->
+            <div class="d-grid gap-2 mb-4">
+              <button type="button" class="btn btn-outline-secondary btn-lg fw-600" style="border-radius: 0.8rem; border-color: #ddd;">
+                <i class="fab fa-google" style="color: #FF6B6B;"></i> Sign up with Google
+              </button>
+            </div>
+            
+            <!-- Footer Link -->
+            <p class="text-center text-muted">
+              Already have an account?
+              <a href="{% url 'login' %}" class="text-decoration-none fw-bold" style="color: #FF6B6B;">
+                Sign In
+              </a>
+            </p>
+          </div>
+        </div>
+        
+        <!-- Trust Info -->
+        <div class="mt-4 text-center">
+          <small class="text-muted">
+            <i class="fas fa-shield-alt"></i> We verify all members to keep the community safe.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Password strength indicator
+  const password1 = document.getElementById('password1');
+  const strengthBar = document.getElementById('passwordStrength');
+  
+  if (password1) {
+    password1.addEventListener('input', function() {
+      const strength = calculatePasswordStrength(this.value);
+      strengthBar.style.width = strength.percentage + '%';
+      strengthBar.style.background = strength.color;
+    });
+  }
+  
+  function calculatePasswordStrength(password) {
+    let strength = 0;
+    
+    if (password.length >= 8) strength += 25;
+    if (password.length >= 12) strength += 25;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 12.5;
+    if (/[^a-zA-Z0-9]/.test(password)) strength += 12.5;
+    
+    let color = '#ddd';
+    if (strength < 50) color = '#FF6B6B';
+    else if (strength < 75) color = '#FFD60A';
+    else color = '#06D6A0';
+    
+    return {
+      percentage: Math.min(strength, 100),
+      color: color
+    };
+  }
+</script>
+
+<style>
+  .min-vh-100 {
+    min-height: 100vh;
+  }
+  
+  .form-control-lg {
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+  }
+  
+  .input-group-text {
+    border: none;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255, 107, 107, 0.3);
+  }
+  
+  .card {
+    box-shadow: 0 12px 35px rgba(0,0,0,0.08) !important;
+  }
+  
+  .form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 0.25rem;
+  }
+  
+  .form-check-input:checked {
+    background-color: #FF6B6B;
+    border-color: #FF6B6B;
+  }
+</style>
+{% endblock %}

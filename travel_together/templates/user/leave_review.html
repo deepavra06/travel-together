@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Review - TravelMate{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="mb-1">⭐ Share Your Experience</h2>
+                    <p class="text-muted mb-4">Help other travelers know what {{ partner_user.first_name|default:partner_user.username }} was like to travel with</p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- Rating Stars -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5">How was your trip?</label>
+                            <div class="rating-buttons">
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="rating" id="rating1" value="1" {% if existing_review.rating == 1 %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning" for="rating1">⭐ Poor</label>
+
+                                    <input type="radio" class="btn-check" name="rating" id="rating2" value="2" {% if existing_review.rating == 2 %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning" for="rating2">⭐⭐ Fair</label>
+
+                                    <input type="radio" class="btn-check" name="rating" id="rating3" value="3" {% if existing_review.rating == 3 %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning" for="rating3">⭐⭐⭐ Good</label>
+
+                                    <input type="radio" class="btn-check" name="rating" id="rating4" value="4" {% if existing_review.rating == 4 %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning" for="rating4">⭐⭐⭐⭐ Great</label>
+
+                                    <input type="radio" class="btn-check" name="rating" id="rating5" value="5" {% if existing_review.rating == 5 %}checked{% else %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning" for="rating5">⭐⭐⭐⭐⭐ Excellent</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label for="comment" class="form-label fw-bold">Your Review (Optional)</label>
+                            <textarea class="form-control" id="comment" name="comment" rows="5" placeholder="Tell other travelers about your experience... (e.g., Great hiking buddy, very organized, amazing sense of humor, etc.)" maxlength="500">{% if existing_review %}{{ existing_review.comment }}{% endif %}</textarea>
+                            <small class="text-muted">Max 500 characters</small>
+                        </div>
+
+                        <!-- Partner Info Card -->
+                        <div class="alert alert-light mb-4">
+                            <p class="mb-0">
+                                <strong>Reviewing:</strong> {{ partner_user.first_name|default:partner_user.username }}<br>
+                                <small class="text-muted">@{{ partner_user.username }}</small>
+                            </p>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg flex-grow-1">
+                                ✓ {% if existing_review %}Update{% else %}Submit{% endif %} Review
+                            </button>
+                            <a href="{% url 'accepted_partners' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-group label {
+        padding: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .btn-group input:checked + label {
+        background-color: #ffc107 !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}

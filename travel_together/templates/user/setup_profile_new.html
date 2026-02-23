@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-5">
+  <div class="container-lg">
+    <div class="d-flex justify-content-center align-items-center">
+      <div class="w-100" style="max-width: 800px;">
+      <div class="text-center mb-4">
+        <h1 style="font-size: 2rem;"><i class="fas fa-user-edit"></i> Complete Your Travel Profile</h1>
+        <p class="text-muted" style="font-size: 1.1rem;">Tell us about your travel style and find compatible companions</p>
+        
+        <div class="mt-3">
+          <small class="text-muted">Profile Completeness:</small>
+          <div class="progress" style="height: 12px;">
+            <div class="progress-bar bg-success" role="progressbar" 
+                 data-completeness="{{ completeness }}"
+                 aria-valuenow="{{ completeness }}" aria-valuemin="0" aria-valuemax="100">
+            </div>
+          </div>
+          <small class="text-success fw-bold" style="font-size: 1rem;">{{ completeness }}%</small>
+        </div>
+      </div>
+      
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="font-size: 1rem;">
+            <i class="fas fa-check-circle"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      
+      {% if error %}
+      <div class="alert alert-danger alert-dismissible fade show" role="alert" style="font-size: 1rem;">
+        <i class="fas fa-exclamation-circle"></i> <strong>Error:</strong> {{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endif %}
+      
+      <div class="card border-0 shadow-lg" style="border-radius: 1.2rem;">
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-section">
+              <h4 class="mb-4" style="font-size: 1.35rem;"><i class="fas fa-image"></i> Profile Photo & Basic Info</h4>
+              
+              <div class="mb-4">
+                <label for="profile_picture" class="form-label fw-bold" style="font-size: 1rem;">
+                  <i class="fas fa-camera"></i> Profile Picture
+                </label>
+                <div class="position-relative">
+                  {% if profile.profile_picture %}
+                    <div class="mb-3">
+                      <img src="{{ profile.profile_picture.url }}" 
+                           class="img-thumbnail rounded" 
+                           style="max-width: 200px; height: auto;">
+                      <small class="d-block text-muted mt-2" style="font-size: 0.95rem;">
+                        <i class="fas fa-check-circle text-success"></i> Current photo
+                      </small>
+                    </div>
+                  {% endif %}
+                  <input type="file" 
+                         class="form-control" 
+                         id="profile_picture" 
+                         name="profile_picture" 
+                         accept="image/*"
+                         style="cursor: pointer; font-size: 1rem; padding: 0.6rem;">
+                  <small class="text-muted d-block mt-2" style="font-size: 0.95rem;">
+                    <i class="fas fa-info-circle"></i> Upload a clear, friendly photo (JPG/PNG, max 5MB)
+                  </small>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-birthday-cake"></i> Age</label>
+                  <input type="number" 
+                         class="form-control" 
+                         name="age" 
+                         value="{{ profile.age }}" 
+                         min="18" 
+                         max="120" 
+                         placeholder="Your age"
+                         style="font-size: 1rem; padding: 0.6rem;">
+                  <small class="text-muted" style="font-size: 0.95rem;">Must be 18+</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-venus-mars"></i> Gender</label>
+                  <select class="form-select" name="gender" style="font-size: 1rem; padding: 0.6rem;">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male" {% if profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                    <option value="Prefer not to say" {% if profile.gender == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-language"></i> Languages</label>
+                <input type="text" 
+                       class="form-control" 
+                       name="languages" 
+                       value="{{ profile.languages }}" 
+                       placeholder="e.g., English, Spanish, French"
+                       style="font-size: 1rem; padding: 0.6rem;">
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-quote-left"></i> Bio</label>
+                <textarea class="form-control" 
+                          name="bio" 
+                          rows="3" 
+                          maxlength="500"
+                          placeholder="Tell other travelers about yourself..."
+                          style="font-size: 1rem; padding: 0.6rem;">{{ profile.bio }}</textarea>
+                <small class="text-muted d-block mt-2" style="font-size: 0.95rem;">
+                  <i class="fas fa-info-circle"></i> Write something genuine! Good bios get better matches. (Max 500 chars)
+                </small>
+              </div>
+            </div>
+            
+            <hr class="my-5">
+            
+            <div class="form-section">
+              <h4 class="mb-4" style="font-size: 1.35rem;"><i class="fas fa-map"></i> Travel Preferences</h4>
+              
+              <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-map-marker-alt"></i> Where do you want to travel?</label>
+                <select class="form-select" name="primary_destination" required style="font-size: 1rem; padding: 0.6rem;">
+                  <option value="">-- Select Destination --</option>
+                  {% for dest in destinations %}
+                    <option value="{{ dest.id }}" 
+                            {% if profile.primary_destination_id == dest.id %}selected{% endif %}>
+                      {{ dest.name }} ({{ dest.region }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-backpack"></i> Travel Style</label>
+                  <select class="form-select" name="travel_style" style="font-size: 1rem; padding: 0.6rem;">
+                    {% for value, label in travel_styles %}
+                      <option value="{{ value }}" {% if profile.travel_style == value %}selected{% endif %}>
+                        {{ label|truncatewords:3 }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-dollar-sign"></i> Budget Range</label>
+                  <select class="form-select" name="budget_range" style="font-size: 1rem; padding: 0.6rem;">
+                    {% for value, label in budget_choices %}
+                      <option value="{{ value }}" {% if profile.budget_range == value %}selected{% endif %}>
+                        {{ label }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-calendar"></i> Trip Duration</label>
+                  <select class="form-select" name="travel_duration" style="font-size: 1rem; padding: 0.6rem;">
+                    {% for value, label in duration_choices %}
+                      <option value="{{ value }}" {% if profile.travel_duration == value %}selected{% endif %}>
+                        {{ label }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label fw-bold" style="font-size: 1rem;"><i class="fas fa-users"></i> Partner Preference</label>
+                <select class="form-select" name="partner_preference" style="font-size: 1rem; padding: 0.6rem;">
+                  {% for value, label in partner_choices %}
+                    <option value="{{ value }}" {% if profile.partner_preference == value %}selected{% endif %}>
+                      {{ label }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <hr class="my-5">
+
+            <div class="form-section">
+              <h4 class="mb-4" style="font-size: 1.35rem;"><i class="fas fa-brain"></i> Travel Personality Quiz</h4>
+              <p class="text-muted mb-4" style="font-size: 0.98rem;">Answer 4 quick questions to unlock better match quality.</p>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size: 1rem;">1) Your planning style</label>
+                <select class="form-select" name="quiz_q1" style="font-size: 1rem; padding: 0.6rem;">
+                  <option value="">-- Select --</option>
+                  {% for value, label in quiz_q1_choices %}
+                    <option value="{{ value }}" {% if profile.quiz_q1 == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size: 1rem;">2) What excites you most?</label>
+                <select class="form-select" name="quiz_q2" style="font-size: 1rem; padding: 0.6rem;">
+                  <option value="">-- Select --</option>
+                  {% for value, label in quiz_q2_choices %}
+                    <option value="{{ value }}" {% if profile.quiz_q2 == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size: 1rem;">3) Social energy</label>
+                <select class="form-select" name="quiz_q3" style="font-size: 1rem; padding: 0.6rem;">
+                  <option value="">-- Select --</option>
+                  {% for value, label in quiz_q3_choices %}
+                    <option value="{{ value }}" {% if profile.quiz_q3 == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size: 1rem;">4) Ideal travel focus</label>
+                <select class="form-select" name="quiz_q4" style="font-size: 1rem; padding: 0.6rem;">
+                  <option value="">-- Select --</option>
+                  {% for value, label in quiz_q4_choices %}
+                    <option value="{{ value }}" {% if profile.quiz_q4 == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mt-3">
+                <span class="badge badge-primary" style="font-size: 0.9rem;">Current Personality: {{ profile.personality_type }}</span>
+              </div>
+            </div>
+            
+            <hr class="my-5">
+            
+            <div class="form-section">
+              <h4 class="mb-4" style="font-size: 1.35rem;"><i class="fas fa-shield-alt"></i> Privacy & Availability</h4>
+              
+              <div class="mb-3">
+                <div class="form-check">
+                  <input type="checkbox" 
+                         class="form-check-input" 
+                         id="available_for_travel" 
+                         name="available_for_travel"
+                         value="on"
+                         {% if profile.available_for_travel %}checked{% endif %}>
+                  <label class="form-check-label" for="available_for_travel" style="font-size: 1rem;">
+                    <i class="fas fa-check"></i> I'm available to receive travel requests
+                  </label>
+                </div>
+                <small class="text-muted d-block mt-2" style="font-size: 0.95rem;">
+                  Uncheck if you want to browse only without receiving requests
+                </small>
+              </div>
+              
+              <div class="mb-4">
+                <div class="form-check">
+                  <input type="checkbox" 
+                         class="form-check-input" 
+                         id="show_to_matches_only" 
+                         name="show_to_matches_only"
+                         value="on"
+                         {% if profile.show_to_matches_only %}checked{% endif %}>
+                  <label class="form-check-label" for="show_to_matches_only" style="font-size: 1rem;">
+                    <i class="fas fa-eye-slash"></i> Show full profile only to matched users
+                  </label>
+                </div>
+                <small class="text-muted d-block mt-2" style="font-size: 0.95rem;">
+                  Hide detailed info until you accept a travel request
+                </small>
+              </div>
+            </div>
+            
+            <hr class="my-5">
+            
+            <div class="d-flex gap-2 justify-content-between align-items-center flex-wrap">
+              <a href="/" class="btn btn-outline-secondary" style="font-size: 1rem; padding: 0.6rem 1.5rem;">
+                <i class="fas fa-arrow-left"></i> Cancel
+              </a>
+              <button type="submit" class="btn btn-primary" style="font-size: 1rem; padding: 0.6rem 1.5rem;">
+                <i class="fas fa-save"></i> Save Profile & Find Matches
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-section { animation: slideIn 0.4s ease-out; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .form-control, .form-select { border: 2px solid #e0e0e0; font-size: 1rem; }
+  .form-control:focus, .form-select:focus {
+    border-color: #FF6B6B;
+    box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.15);
+  }
+  h1 { font-weight: 600; color: #333; }
+  .btn { font-weight: 500; transition: all 0.3s ease; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const progressBar = document.querySelector('.progress-bar[data-completeness]');
+    if (progressBar) {
+      const completeness = progressBar.getAttribute('data-completeness');
+      progressBar.style.width = completeness + '%';
+      progressBar.style.transition = 'width 0.3s ease';
+    }
+  });
+</script>
+{% endblock %}

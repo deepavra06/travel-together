@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Accepted Travel Partners - TravelMate{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">🤝 Your Travel Partners</h1>
+
+    {% if partners %}
+        <div class="row">
+            {% for item in partners %}
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow border-success h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">✓ Travel Partner</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Partner Info -->
+                        <div class="d-flex align-items-center mb-4">
+                            {% if item.partner_profile.profile_picture %}
+                                <img src="{{ item.partner_profile.profile_picture.url }}" alt="{{ item.partner_user.username }}" class="rounded-circle me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                    <span class="fs-1">👤</span>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="mb-1">{{ item.partner_user.first_name|default:item.partner_user.username }}</h5>
+                                <p class="text-muted mb-1">@{{ item.partner_user.username }}</p>
+                                <div class="text-warning">
+                                    ⭐ {{ item.partner_profile.traveler_rating|floatformat:1 }} ({{ item.partner_profile.review_count }} reviews)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trip Info -->
+                        {% if item.request.trip_destination %}
+                        <div class="mb-3">
+                            <strong>🌍 Destination:</strong> {{ item.request.trip_destination.name }}
+                            {% if item.request.trip_date_from %}
+                                <br><strong>📅 Dates:</strong> {{ item.request.trip_date_from|date:"M d, Y" }} - {{ item.request.trip_date_to|date:"M d, Y" }}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Travel Preferences -->
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <strong>Travel Style:</strong>
+                            <span class="badge bg-primary">{{ item.partner_profile.travel_style }}</span>
+                            <span class="badge bg-info">{{ item.partner_profile.budget_range }}</span>
+                            <span class="badge bg-secondary">{{ item.partner_profile.travel_duration }}</span>
+                        </div>
+
+                        <!-- Bio -->
+                        {% if item.partner_profile.bio %}
+                        <div class="mb-4">
+                            <p class="text-muted">{{ item.partner_profile.bio }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'partner_profile' item.partner_user.id %}" class="btn btn-outline-primary">
+                                👁️ View Full Profile
+                            </a>
+                            {% if item.review_given %}
+                                <button class="btn btn-secondary" disabled>
+                                    ✓ Review Already Left
+                                </button>
+                            {% else %}
+                                <a href="{% url 'leave_review' item.partner_user.id %}" class="btn btn-success">
+                                    ⭐ Leave Review
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <h5>No accepted travel partners yet 🌍</h5>
+            <p>Once you and another traveler accept each other's requests, you'll see them here!</p>
+            <a href="{% url 'discover' %}" class="btn btn-primary mt-2">Discover Travel Partners</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

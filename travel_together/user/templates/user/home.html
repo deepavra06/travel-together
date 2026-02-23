@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Travel Together</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #1e88e5;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+
+        .navbar a:hover {
+            opacity: 0.8;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .hero p {
+            color: #666;
+        }
+
+        /* GROUP LIST */
+        .container {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .group-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .group-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .group-card:hover {
+            transform: scale(1.03);
+        }
+
+        .group-card h3 {
+            margin-top: 0;
+            color: #1e88e5;
+        }
+
+        .badge-public {
+            color: green;
+            font-weight: bold;
+        }
+
+        .badge-private {
+            color: red;
+            font-weight: bold;
+        }
+
+        .join-btn {
+            background: #1e88e5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .join-btn:hover {
+            background: #1565c0;
+        }
+
+        .join-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #1e88e5;
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="navbar-brand">✈️ Travel Together</div>
+    <div class="navbar-menu">
+        {% if user.is_authenticated %}
+            <div class="user-info">👤 Hello, <b>{{ user.username }}</b>!</div>
+            <a href="/dashboard/">📊 Dashboard</a>
+            <a href="/create-group/">➕ Create Group</a>
+            <a href="/logout/">🚪 Logout</a>
+        {% else %}
+            <a href="/register/">Register</a>
+            <a href="/login/">Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Explore Together 🌍</h1>
+    <p>Find travel buddies and plan trips easily</p>
+</div>
+
+<!-- GROUPS -->
+<div class="container">
+    <h2 style="text-align:center;">Available Travel Groups</h2>
+
+    {% if groups %}
+        <div class="group-grid">
+            {% for group in groups %}
+                <div class="group-card">
+                    <h3>{{ group.group_name }}</h3>
+                    <p><b>Destination:</b> {{ group.destination }}</p>
+                    <p>{{ group.description }}</p>
+                    <p style="font-size: 12px; color: #666;">Owner: <b>{{ group.owner.username }}</b></p>
+
+                    {% if group.is_private %}
+                        <span class="badge-private">Private Group 🔒</span>
+                    {% else %}
+                        <span class="badge-public">Public Group 🌐</span>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                        {% if user == group.owner %}
+                            <button class="join-btn" disabled>👑 Your Group</button>
+                        {% else %}
+                            <a href="/join-group/{{ group.id }}/" style="text-decoration: none;">
+                                <button class="join-btn">➕ Join Group</button>
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="/login/" style="text-decoration: none;">
+                            <button class="join-btn">Login to Join</button>
+                        </a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align:center; font-size: 18px; color: #666;">No travel groups available yet.</p>
+    {% endif %}
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Travel Together | Built with Django ❤️
+</div>
+
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Travel Together</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #1e88e5;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .hero p {
+            color: #666;
+        }
+
+        /* GROUP LIST */
+        .container {
+            padding: 30px;
+        }
+
+        .group-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .group-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .group-card:hover {
+            transform: scale(1.03);
+        }
+
+        .group-card h3 {
+            margin-top: 0;
+            color: #1e88e5;
+        }
+
+        .badge-public {
+            color: green;
+            font-weight: bold;
+        }
+
+        .badge-private {
+            color: red;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #1e88e5;
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div><b>Travel Together</b></div>
+    <div>
+        <a href="/register/">Register</a>
+        <a href="/login/">Login</a>
+        <a href="/create-group/">Create Group</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Explore Together 🌍</h1>
+    <p>Find travel buddies and plan trips easily</p>
+</div>
+
+<!-- GROUPS -->
+<div class="container">
+    <h2 style="text-align:center;">Available Travel Groups</h2>
+
+    {% if groups %}
+        <div class="group-grid">
+            {% for group in groups %}
+                <div class="group-card">
+                    <h3>{{ group.group_name }}</h3>
+                    <p><b>Destination:</b> {{ group.destination }}</p>
+                    <p>{{ group.description }}</p>
+
+                    {% if group.is_private %}
+                        <span class="badge-private">Private Group 🔒</span>
+                    {% else %}
+                        <span class="badge-public">Public Group 🌐</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align:center;">No travel groups available.</p>
+    {% endif %}
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Travel Together | Built with Django
+</div>
+
+</body>
+</html>
+    <p>A Travel Buddy Finder System</p>
+
+    <a href="/register/">Register</a> |
+    <a href="/login/">Login</a> |
+    <a href="/create-group/">Create Group</a>
+
+    <hr><br>
+
+    <h2>Available Travel Groups</h2>
+
+    {% if groups %}
+        {% for group in groups %}
+            <div style="border:1px solid #ccc; width:300px; margin:10px auto; padding:10px;">
+                <b>{{ group.group_name }}</b><br>
+                Destination: {{ group.destination }}<br>
+                {% if group.is_private %}
+                    <span style="color:red;">Private Group</span>
+                {% else %}
+                    <span style="color:green;">Public Group</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No travel groups available.</p>
+    {% endif %}

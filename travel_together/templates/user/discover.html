@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Header -->
+  <div class="mb-5">
+    <h1 style="color: #1D3557; font-weight: 800;">
+      <i class="fas fa-compass"></i> Discover Travel Companions
+    </h1>
+    <p class="lead text-muted">Find your perfect travel match based on shared interests and destinations</p>
+  </div>
+  
+  <!-- Filters & Search -->
+  <div class="row mb-4">
+    <div class="col-md-6 mb-3">
+      <input type="text" class="form-control form-control-lg" placeholder="Search by name, destination..." style="border-radius: 0.8rem; border: 2px solid #e0e0e0;">
+    </div>
+    <div class="col-md-3 mb-3">
+      <select class="form-select form-select-lg" style="border-radius: 0.8rem; border: 2px solid #e0e0e0;">
+        <option>All Destinations</option>
+        {% for dest in destinations %}
+          <option>{{ dest.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 mb-3">
+      <select class="form-select form-select-lg" style="border-radius: 0.8rem; border: 2px solid #e0e0e0;">
+        <option>Best Match</option>
+        <option>Highest Rated</option>
+        <option>Recently Active</option>
+      </select>
+    </div>
+  </div>
+  
+  <!-- Partners Grid -->
+  <div class="row g-4">
+    {% if suggested_partners %}
+      {% for match in suggested_partners %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 h-100 shadow" style="border-radius: 1.2rem; overflow: hidden; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+            <!-- Image Section with Gradient Overlay -->
+            <div style="position: relative; height: 250px; overflow: hidden; background: linear-gradient(135deg, #457B9D 0%, #FF6B6B 100%);">
+              {% if match.profile.profile_picture %}
+                <img src="{{ match.profile.profile_picture.url }}" alt="{{ match.user.first_name }}" 
+                     style="width: 100%; height: 100%; object-fit: cover;">
+              {% else %}
+                <div class="d-flex align-items-center justify-content-center h-100 text-white">
+                  <i class="fas fa-user" style="font-size: 4rem;"></i>
+                </div>
+              {% endif %}
+              
+              <!-- Overlay with Match Info -->
+              <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; color: white;">
+                <!-- Top: Match % & Rating -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                  <div style="background: rgba(255, 107, 107, 0.9); padding: 0.5rem 1rem; border-radius: 2rem; font-weight: 700;">
+                    <i class="fas fa-fire"></i> {{ match.score }}% Match
+                  </div>
+                  {% if match.profile.traveler_rating %}
+                    <div style="background: rgba(255, 215, 10, 0.9); padding: 0.5rem 1rem; border-radius: 2rem; color: #333; font-weight: 700;">
+                      <i class="fas fa-star"></i> {{ match.profile.traveler_rating|floatformat:1 }}/5
+                    </div>
+                  {% endif %}
+                </div>
+                
+                <!-- Bottom: Name & Location -->
+                <div>
+                  <h5 class="mb-0" style="font-weight: 700;">{{ match.user.first_name }} {{ match.user.last_name }}</h5>
+                  <small><i class="fas fa-map-marker-alt"></i> Country</small>
+                </div>
+              </div>
+              
+              <!-- Verification Badge -->
+              {% if match.profile.verified_email %}
+                <div style="position: absolute; top: 1rem; left: 1rem; background: #06D6A0; color: white; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 4px 12px rgba(6, 214, 160, 0.3);">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+              {% endif %}
+            </div>
+            
+            <!-- Body Section -->
+            <div class="card-body">
+              <!-- Travel Style & Budget -->
+              <div class="mb-3">
+                <span class="badge" style="background: linear-gradient(90deg, #FF6B6B, #FF8787); color: white; padding: 0.4rem 0.8rem; border-radius: 1rem; font-weight: 600;">
+                  <i class="fas fa-backpack"></i> {{ match.profile.get_travel_style_display|default:'Adventure' }}
+                </span>
+                <span class="badge" style="background: linear-gradient(90deg, #457B9D, #6BA3C0); color: white; padding: 0.4rem 0.8rem; border-radius: 1rem; font-weight: 600; margin-left: 0.3rem;">
+                  <i class="fas fa-wallet"></i> {{ match.profile.get_budget_range_display|default:'Flexible' }}
+                </span>
+                <span class="badge" style="background: linear-gradient(90deg, #1D3557, #457B9D); color: white; padding: 0.4rem 0.8rem; border-radius: 1rem; font-weight: 600; margin-left: 0.3rem;">
+                  <i class="fas fa-brain"></i> {{ match.profile.personality_type|default:'Balanced' }}
+                </span>
+              </div>
+              
+              <!-- About -->
+              {% if match.profile.about %}
+                <p class="text-muted small mb-3" style="line-height: 1.5;">
+                  {{ match.profile.about|truncatewords:20 }}
+                </p>
+              {% endif %}
+              
+              <!-- Key Info -->
+              <div class="mb-3">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <small class="text-muted d-block"><i class="fas fa-map-pin"></i> Destination</small>
+                    <strong style="color: #1D3557; font-size: 0.9rem;">
+                      {% if match.profile.primary_destination %}
+                        {{ match.profile.primary_destination.name }}
+                      {% else %}
+                        Not specified
+                      {% endif %}
+                    </strong>
+                  </div>
+                  <div class="col-6">
+                    <small class="text-muted d-block"><i class="fas fa-hourglass-half"></i> Duration</small>
+                    <strong style="color: #1D3557; font-size: 0.9rem;">{{ match.profile.get_trip_duration_display|default:'—' }}</strong>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Why Match -->
+              {% if match.reasons %}
+                <div class="mb-3 p-2 rounded" style="background: rgba(6, 214, 160, 0.1); border-left: 3px solid #06D6A0;">
+                  <small style="color: #1D3557; font-weight: 600;"><i class="fas fa-lightbulb"></i> Match Reasons:</small>
+                  <ul class="small mb-0 mt-1 ps-3" style="color: #555; font-size: 0.85rem;">
+                    {% for reason in match.reasons %}
+                      <li>{{ reason }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            </div>
+            
+            <!-- Actions -->
+            <div class="card-footer bg-transparent border-top py-3">
+              <div class="d-flex gap-2">
+                <a href="{% url 'partner_profile' match.user.id %}" class="btn btn-outline-primary btn-sm fw-bold" style="border-radius: 0.6rem; flex: 1;">
+                  <i class="fas fa-eye"></i> Profile
+                </a>
+                <button class="btn btn-sm fw-bold" style="background: linear-gradient(90deg, #FF6B6B, #FF8787); border: none; color: white; border-radius: 0.6rem; flex: 1;">
+                  <i class="fas fa-heart"></i> Match
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <!-- Empty State -->
+      <div class="col-12">
+        <div class="text-center py-5">
+          <div style="font-size: 4rem; color: #ddd; margin-bottom: 1rem;">
+            <i class="fas fa-user-slash"></i>
+          </div>
+          <h5 style="color: #666;">No Travel Companions Found</h5>
+          <p class="text-muted mb-4">Adjust your filters or complete your profile to see matches!</p>
+          <a href="{% url 'setup_profile' %}" class="btn btn-primary" style="background: linear-gradient(90deg, #FF6B6B, #FF8787); border: none; border-radius: 0.8rem; padding: 0.75rem 2rem; font-weight: bold;">
+            <i class="fas fa-user-edit"></i> Complete Profile
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 20px 50px rgba(255, 107, 107, 0.2) !important;
+  }
+  
+  .btn {
+    transition: all 0.3s ease;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+</style>
+{% endblock %}
